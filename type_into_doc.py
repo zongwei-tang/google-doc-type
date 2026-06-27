@@ -3,6 +3,7 @@ import time
 import random
 import subprocess
 import locale
+import platform
 import pdfplumber
 from docx import Document
 
@@ -35,9 +36,19 @@ def extract_text_docx(path):
     return "\n".join(lines)
 
 def paste_unicode(char):
-    proc = subprocess.Popen(["pbcopy"], stdin=subprocess.PIPE)
-    proc.communicate(char.encode("utf-8"))
-    pyautogui.hotkey("command", "v")
+    system = platform.system()
+    if system == 'Darwin':
+        proc = subprocess.Popen(['pbcopy'], stdin=subprocess.PIPE)
+        proc.communicate(char.encode('utf-8'))
+        pyautogui.hotkey('command', 'v')
+    elif system == 'Windows':
+        proc = subprocess.Popen(['clip'], stdin=subprocess.PIPE)
+        proc.communicate(char.encode('utf-16'))
+        pyautogui.hotkey('ctrl', 'v')
+    else:
+        proc = subprocess.Popen(['xclip', '-selection', 'clipboard'], stdin=subprocess.PIPE)
+        proc.communicate(char.encode('utf-8'))
+        pyautogui.hotkey('ctrl', 'v')
 
 def is_sentence_end(text, index):
     char = text[index]
